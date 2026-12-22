@@ -6,6 +6,13 @@ Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Show usage limits on the first `/limits` in a directory OpenCode 2.5+ hasn't
+  loaded yet. The CLI plugin now retries `rpc.unavailable` for up to about 2
+  seconds while the server plugin registers its RPC, instead of reporting it as
+  not loaded. Other RPC failures are still reported immediately.
+
 ### Changed
 
 - Support OpenCode v2 only: the `0.1.x` releases for OpenCode v1 are deprecated

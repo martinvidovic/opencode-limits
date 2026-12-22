@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { limitsRpc } from '../src/rpc.js'
 import tui from '../src/tui.js'
@@ -9,6 +9,23 @@ interface ICommand {
   readonly slash?: { readonly name: string }
   readonly run: () => Promise<void> | void
 }
+
+// The shape the OpenCode client rejects with before a location's plugins register their RPCs.
+const unavailableRpcError = {
+  type: 'rpc.unavailable',
+  message: 'RPC is unavailable: opencode-limits',
+}
+const unavailableAlert = {
+  alert: {
+    title: 'Usage limits',
+    message:
+      'Usage limits are unavailable. Check that the opencode-limits server plugin is loaded, then run /limits again.',
+  },
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('CLI plugin', () => {
   it('registers /limits and renders the server RPC result in a native dialog', async () => {
@@ -81,6 +98,93 @@ describe('CLI plugin', () => {
     expect(JSON.stringify([failing.calls, malformed.calls])).not.toContain(
       'canary'
     )
+  })
+
+  it('retries while the server RPC is still registering, then renders the result', async () => {
+    vi.useFakeTimers()
+    let attempts = 0
+    const host = createHost(() => {
+      attempts += 1
+      return attempts <= 2
+        ? Promise.reject(unavailableRpcError)
+        : Promise.resolve({ status: 'loaded', view: { providers: [] } })
+    })
+
+    await tui.setup(host.context as never)
+    const running = host.command().run()
+    await vi.runAllTimersAsync()
+    await running
+
+    expect(attempts).toBe(3)
+    expect(host.calls).toEqual([
+      {
+        alert: {
+          title: 'Usage limits',
+          message:
+            'No connected usage providers found.\n\nConnect a supported provider with /connect, then run /limits again.',
+        },
+      },
+    ])
+  })
+
+  it.each([
+    ['invalid input', { type: 'rpc.invalid_input', message: 'bad input' }],
+    ['an internal error', { type: 'rpc.internal', message: 'boom' }],
+    ['invalid output', { type: 'rpc.invalid_output', message: 'bad output' }],
+    ['a network error', new TypeError('fetch failed')],
+  ])('does not retry %s', async (_name, error) => {
+    vi.useFakeTimers()
+    let attempts = 0
+    const host = createHost(() => {
+      attempts += 1
+      return Promise.reject(error)
+    })
+
+    await tui.setup(host.context as never)
+    await host.command().run()
+
+    expect(attempts).toBe(1)
+    expect(host.calls).toEqual([unavailableAlert])
+  })
+
+  it('shows the unavailable message once the server RPC stays unregistered past the retry budget', async () => {
+    vi.useFakeTimers()
+    let attempts = 0
+    const host = createHost(() => {
+      attempts += 1
+      return Promise.reject(unavailableRpcError)
+    })
+
+    await tui.setup(host.context as never)
+    const running = host.command().run()
+    await vi.advanceTimersByTimeAsync(1999)
+
+    expect(host.calls).toEqual([])
+
+    await vi.advanceTimersByTimeAsync(1)
+    await running
+
+    expect(attempts).toBeGreaterThan(2)
+    expect(host.calls).toEqual([unavailableAlert])
+  })
+
+  it('stops retrying on cleanup without opening a dialog', async () => {
+    vi.useFakeTimers()
+    let attempts = 0
+    const host = createHost(() => {
+      attempts += 1
+      return Promise.reject(unavailableRpcError)
+    })
+
+    const cleanup = await tui.setup(host.context as never)
+    const running = host.command().run()
+    await vi.advanceTimersByTimeAsync(0)
+    if (typeof cleanup === 'function') await cleanup()
+    await running
+    await vi.runAllTimersAsync()
+
+    expect(attempts).toBe(1)
+    expect(host.calls).toEqual([])
   })
 
   it('aborts an in-flight load on cleanup without opening a dialog', async () => {
