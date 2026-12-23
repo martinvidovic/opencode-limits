@@ -23,6 +23,9 @@ const unavailableAlert = {
   },
 }
 
+// The popup is centered right after the alert opens.
+const centered = { set: { centered: true } }
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -53,6 +56,7 @@ describe('CLI plugin', () => {
             'No connected usage providers found.\n\nConnect a supported provider with /connect, then run /limits again.',
         },
       },
+      centered,
     ])
   })
 
@@ -124,6 +128,7 @@ describe('CLI plugin', () => {
             'No connected usage providers found.\n\nConnect a supported provider with /connect, then run /limits again.',
         },
       },
+      centered,
     ])
   })
 
@@ -144,7 +149,7 @@ describe('CLI plugin', () => {
     await host.command().run()
 
     expect(attempts).toBe(1)
-    expect(host.calls).toEqual([unavailableAlert])
+    expect(host.calls).toEqual([unavailableAlert, centered])
   })
 
   it('shows the unavailable message once the server RPC stays unregistered past the retry budget', async () => {
@@ -165,7 +170,7 @@ describe('CLI plugin', () => {
     await running
 
     expect(attempts).toBeGreaterThan(2)
-    expect(host.calls).toEqual([unavailableAlert])
+    expect(host.calls).toEqual([unavailableAlert, centered])
   })
 
   it('stops retrying on cleanup without opening a dialog', async () => {

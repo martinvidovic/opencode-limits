@@ -63,6 +63,9 @@ function registerLimitsCommand(
 
           // The alert settles when the user closes it; nothing waits on that.
           context.ui.dialog.alert({ title, message }).catch(() => undefined)
+          // Opening the alert resets its options, so center it afterwards; a
+          // tall popup otherwise starts a quarter down and runs off the screen.
+          context.ui.dialog.set({ centered: true })
         },
       },
     ],

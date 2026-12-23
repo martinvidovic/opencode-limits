@@ -10,6 +10,9 @@ Versioning.
 
 - Round Copilot request amounts to at most two decimals instead of showing
   float noise such as `1490.7000000000007 / 10000 used`.
+- Center the `/limits` popup vertically. OpenCode places dialogs a quarter of
+  the way down by default, so a popup with several providers ran off the
+  bottom of the screen.
 - Show usage limits on the first `/limits` in a directory OpenCode 2.5+ hasn't
   loaded yet. The CLI plugin now retries `rpc.unavailable` for up to about 2
   seconds while the server plugin registers its RPC, instead of reporting it as
