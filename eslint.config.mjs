@@ -22,6 +22,7 @@ export default [
       'src/providers/codex/credential.ts',
       'src/providers/codex/adapter.ts',
       'src/providers/zen/adapter.ts',
+      'src/providers/claude-agent/adapter.ts',
     ],
     rules: {
       complexity: 'off',

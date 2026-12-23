@@ -56,6 +56,7 @@ const expected = JSON.stringify({
   view: {
     providers: [
       { status: 'failure', provider: { id: 'codex', name: 'Codex' }, failure: { code: 'unsupported-auth' } },
+      { status: 'failure', provider: { id: 'claude-agent', name: 'Claude' }, failure: { code: 'unsupported-auth' } },
       { status: 'failure', provider: { id: 'opencode-zen', name: 'OpenCode Zen' }, failure: { code: 'unsupported-auth' } },
       { status: 'failure', provider: { id: 'copilot', name: 'Copilot' }, failure: { code: 'unsupported-auth' } },
     ],

@@ -116,6 +116,11 @@ export type ConnectionCredential =
       readonly key: string
       readonly metadata?: Readonly<Record<string, unknown>>
     }
+  | {
+      /** A login that stays inside another tool, such as Claude Code. */
+      readonly type: 'external'
+      readonly methodID?: string
+    }
 
 export interface ActiveConnection {
   readonly resolve: () => Promise<ConnectionCredential | undefined>
@@ -170,10 +175,11 @@ export interface ProviderAdapter<Credential> {
 export interface RegisteredProvider {
   readonly id: string
   readonly integrationId: string
+  /** Resolves `undefined` when the connection has no usage limits to show. */
   readonly load: (input: {
     readonly connection: ActiveConnection
     readonly signal: AbortSignal
-  }) => Promise<ProviderLoadResult>
+  }) => Promise<ProviderLoadResult | undefined>
 }
 
 export type LoadLimits = (input: {

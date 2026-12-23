@@ -3,7 +3,8 @@
 `opencode-limits` adds a native `/limits` popup to OpenCode for usage limits
 from connected providers.
 
-It supports Codex, OpenCode Zen, and GitHub Copilot on OpenCode v2. It reads the
+It supports Codex, Claude, OpenCode Zen, and GitHub Copilot on OpenCode v2. It
+reads the
 account connections already active in OpenCode, resolves them on the server,
 and never modifies credentials.
 
@@ -53,6 +54,7 @@ invalid-configuration message instead of loading usage.
 | Provider       | OpenCode integration ID | Displayed usage                   |
 | -------------- | ----------------------- | --------------------------------- |
 | Codex          | `openai`                | Five-hour and weekly usage limits |
+| Claude         | `claude-agent`          | Five-hour and weekly plan limits  |
 | OpenCode Zen   | `opencode`              | Today and month-to-date usage     |
 | GitHub Copilot | `github-copilot`        | Premium request usage and balance |
 
@@ -77,6 +79,14 @@ credentials to the CLI.
 - **OpenCode Zen** uses the OpenCode Console login and reports usage for the
   organization selected in that connection.
 - **GitHub Copilot** uses the GitHub.com Copilot login.
+- **Claude** uses the Claude Agent integration, whose login stays inside
+  Claude Code. opencode-limits runs the installed `claude` CLI, which reads
+  plan usage with its own login through Claude Code's experimental usage
+  control; opencode-limits never sees that login. When no five-hour window is
+  running, `/limits` sends Claude Haiku one short message to start it, which
+  uses a small amount of the plan. The CLI runs from a temporary directory
+  with hooks, tools, MCP servers, and session history turned off. A Claude
+  Code login without plan limits is omitted from the popup.
 
 These connection modes are not supported and show an unsupported-account
 Provider Failure without sending credentials anywhere:
@@ -86,6 +96,8 @@ Provider Failure without sending credentials anywhere:
 - OpenCode Console service-account API keys and custom Console servers other
   than `https://opencode.ai/console`.
 - GitHub Enterprise Copilot logins and `GITHUB_TOKEN` environment connections.
+- Claude Agent connections with an API key or OAuth token instead of the
+  Claude Code login.
 
 ## Failures and privacy
 

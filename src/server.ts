@@ -8,6 +8,7 @@ import type {
 } from './core/model.js'
 import { createOpenCodeIntegrationConnections } from './opencode/integration-connections.js'
 import { parseLimitsOptions } from './options.js'
+import { createClaudeAgentRegistration } from './providers/claude-agent/registration.js'
 import { createCodexRegistration } from './providers/codex/registration.js'
 import { createCopilotRegistration } from './providers/copilot/registration.js'
 import { createZenRegistration } from './providers/zen/registration.js'
@@ -26,6 +27,7 @@ export function createServerPlugin(
         connections: createOpenCodeIntegrationConnections(context.integration),
         registrations: input.registrations ?? [
           createCodexRegistration(),
+          createClaudeAgentRegistration(),
           createZenRegistration(),
           createCopilotRegistration(),
         ],

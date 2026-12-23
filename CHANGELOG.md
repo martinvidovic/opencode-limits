@@ -6,6 +6,17 @@ Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Show Claude five-hour and weekly plan limits for the `claude-agent`
+  integration. The server asks the installed Claude Code CLI for usage, so the
+  Claude login never leaves Claude Code. When no five-hour window is running,
+  `/limits` starts one with a single short Claude Haiku message. A Claude Code
+  login without plan limits is omitted; Claude Agent connections with an API
+  key or OAuth token report `unsupported-auth` without starting Claude Code.
+  Relies on Claude Code's experimental usage control, which may change between
+  Claude Code releases.
+
 ### Fixed
 
 - Round Copilot request amounts to at most two decimals instead of showing

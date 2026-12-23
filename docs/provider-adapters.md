@@ -27,6 +27,13 @@ or one bounded `ProviderFailure`.
 - Do not add provider-specific rendering or import provider payload types into
   `src/core`.
 
+An integration whose login never reaches OpenCode, such as `claude-agent`,
+cannot resolve a credential. Its adapter may instead drive the provider's own
+local client, which authenticates itself, as long as no credential passes
+through the plugin. Its load may resolve nothing when the login has no usage
+limits to show. See
+[ADR 0001](adr/0001-claude-usage-through-claude-code-cli.md).
+
 The executable references are the smallest shipped slice:
 `src/providers/codex/registration.ts`, its typed credential reader and adapter,
 and `test/providers/codex*.test.ts`. Canonical shared interfaces live in
