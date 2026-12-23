@@ -1,6 +1,6 @@
 {
   "name": "opencode-limits",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0",
   "description": "Native OpenCode v2 /limits popup for connected provider usage limits",
   "license": "MIT",
   "type": "module",
