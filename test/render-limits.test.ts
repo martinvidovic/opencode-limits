@@ -260,4 +260,36 @@ describe('renderLimits', () => {
       ].join('\n')
     )
   })
+
+  it('rounds fractional request amounts to two decimals', () => {
+    const rendered = renderLimits({
+      providers: [
+        {
+          status: 'success',
+          snapshot: {
+            provider: { id: 'copilot', name: 'Copilot' },
+            meters: [
+              {
+                kind: 'bounded-amount',
+                label: 'Requests',
+                used: 10_000 - 8_509.3,
+                total: 10_000,
+                unit: 'requests',
+              },
+              {
+                kind: 'remaining-balance',
+                label: 'Balance',
+                remaining: 0.1 + 0.2,
+                unit: 'USD',
+              },
+            ],
+            periods: [],
+          },
+        },
+      ],
+    })
+
+    expect(rendered).toContain('Requests:  1490.7 / 10000 used')
+    expect(rendered).toContain('Balance:   0.3 left')
+  })
 })

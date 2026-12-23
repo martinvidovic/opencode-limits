@@ -96,9 +96,9 @@ function formatMeterValue(meter: QuotaMeter): string {
       return `${progressBar(left)}  ${String(left).padStart(3, ' ')}% left`
     }
     case 'bounded-amount':
-      return `${meter.used} / ${meter.total} used`
+      return `${formatAmount(meter.used)} / ${formatAmount(meter.total)} used`
     case 'remaining-balance':
-      return `${meter.remaining} left`
+      return `${formatAmount(meter.remaining)} left`
     case 'unlimited':
       return 'unlimited'
     case 'unavailable':
@@ -192,6 +192,12 @@ function progressBar(percent: number): string {
     Math.min(width, Math.round((percent / 100) * width))
   )
   return `[${'█'.repeat(filled)}${'░'.repeat(width - filled)}]`
+}
+
+// Providers compute amounts by subtraction, which leaves float noise such as
+// 1490.7000000000007; show at most two decimals.
+function formatAmount(value: number): string {
+  return String(Math.round(value * 100) / 100)
 }
 
 function formatCompactNumber(value: number): string {
